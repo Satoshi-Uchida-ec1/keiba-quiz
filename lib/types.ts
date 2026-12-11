@@ -81,7 +81,25 @@ export interface Progress {
 
 export interface ProgressStore {
   load(): Promise<Progress>;
+  /** 回答履歴を古い順に返す。成績の集計に使う */
+  loadAnswers(): Promise<AnswerRecord[]>;
   recordAnswer(record: AnswerRecord): Promise<void>;
+}
+
+/** 問題ベースの件数。answered = correct + incorrect */
+export interface StatBucket {
+  total: number;
+  answered: number;
+  correct: number;
+  incorrect: number;
+}
+
+export interface StatsSummary {
+  overall: StatBucket;
+  /** GENRE_IDS の順 */
+  byGenre: { genre: GenreId; bucket: StatBucket }[];
+  /** DIFFICULTIES の順 */
+  byDifficulty: { difficulty: Difficulty; bucket: StatBucket }[];
 }
 
 /** 1問ぶんの結果。セット内でだけ使い、保存しない */

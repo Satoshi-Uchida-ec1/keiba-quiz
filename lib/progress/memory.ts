@@ -7,6 +7,9 @@ export function createMemoryStore(initial: readonly AnswerRecord[] = []): Progre
     async load() {
       return summarizeAnswers(records);
     },
+    async loadAnswers() {
+      return [...records];
+    },
     async recordAnswer(record) {
       records.push(record);
     },

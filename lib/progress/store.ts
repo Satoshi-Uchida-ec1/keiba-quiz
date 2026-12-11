@@ -13,6 +13,13 @@ export function withFallback(store: ProgressStore): ProgressStore {
         return summarizeAnswers([]);
       }
     },
+    async loadAnswers() {
+      try {
+        return await store.loadAnswers();
+      } catch {
+        return [];
+      }
+    },
     async recordAnswer(record) {
       try {
         await store.recordAnswer(record);
