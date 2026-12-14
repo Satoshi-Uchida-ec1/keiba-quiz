@@ -1,4 +1,4 @@
-import type { MissedQuestion, SessionAnswer, SessionResult } from "../types.ts";
+import type { MissedQuestion, SessionAnswer, SessionResult, StatBucket } from "../types.ts";
 import type { PreparedQuestion } from "./shuffle.ts";
 
 export function summarizeSession(
@@ -35,4 +35,10 @@ export function formatDuration(ms: number): string {
   const seconds = totalSeconds % 60;
   if (minutes === 0) return `${seconds}秒`;
   return seconds === 0 ? `${minutes}分` : `${minutes}分${seconds}秒`;
+}
+
+/** 結果画面のリングに渡す件数。回答のない問題は total にだけ入り、リングでは未回答（空き）になる */
+export function toResultBucket(result: SessionResult): StatBucket {
+  const incorrect = result.missed.length;
+  return { total: result.total, answered: result.correctCount + incorrect, correct: result.correctCount, incorrect };
 }

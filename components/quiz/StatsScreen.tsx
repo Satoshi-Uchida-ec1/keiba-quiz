@@ -9,7 +9,8 @@ import { loadQuestions } from "@/lib/quiz/load";
 import { openProgressStore } from "@/lib/progress/store";
 import { summarizeStats } from "@/lib/progress/stats";
 import { StatCard } from "./StatCard";
-import { StatHero, StatRing } from "./StatHero";
+import { StatHero } from "./StatHero";
+import { StatRing } from "./StatRing";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; stats: StatsSummary };
 type View = "genre" | "difficulty";
