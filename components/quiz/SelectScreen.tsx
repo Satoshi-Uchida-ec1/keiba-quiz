@@ -89,6 +89,12 @@ export function SelectScreen() {
       {/* 画面が縦に収まらなくても、親指の届く位置から始められるようにする */}
       <div className="sticky bottom-0 border-t border-zinc-300 bg-background px-4 py-3 dark:border-zinc-700">
         <Link
+          href="/stats"
+          className="mb-1 flex min-h-11 items-center justify-center text-sm underline underline-offset-4 hover:text-zinc-600 dark:hover:text-zinc-300"
+        >
+          成績を見る
+        </Link>
+        <Link
           href={`/play/session?${toQuery({ genre, difficulty })}`}
           className="flex min-h-12 w-full items-center justify-center rounded-xl bg-zinc-900 px-4 py-3 text-base font-bold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
         >

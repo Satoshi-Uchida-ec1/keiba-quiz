@@ -25,17 +25,20 @@ export async function createIndexedDbStore(): Promise<ProgressStore> {
   if (typeof indexedDB === "undefined") throw new Error("IndexedDB を使えない環境");
   const db = await openDatabase();
 
+  // answeredAt の順（同時刻は挿入順）で全件読む。load と loadAnswers で共通
+  function readAll(): Promise<AnswerRecord[]> {
+    return new Promise((resolve, reject) => {
+      const request = db.transaction(ANSWERS, "readonly").objectStore(ANSWERS).index("answeredAt").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
   return {
-    load() {
-      return new Promise((resolve, reject) => {
-        const request = db.transaction(ANSWERS, "readonly").objectStore(ANSWERS).index("answeredAt").getAll();
-        request.onsuccess = () => {
-          const records: AnswerRecord[] = request.result;
-          resolve(summarizeAnswers(records));
-        };
-        request.onerror = () => reject(request.error);
-      });
+    async load() {
+      return summarizeAnswers(await readAll());
     },
+    loadAnswers: readAll,
     recordAnswer(record) {
       return new Promise((resolve, reject) => {
         const transaction = db.transaction(ANSWERS, "readwrite");

@@ -6,11 +6,28 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* 正解・不正解の意味色（docs/design-guidelines.md）。線・面は背景に対して 3:1 以上、チップの文字は 4.5:1 以上 */
+  --correct: #059669;
+  --correct-soft: #d1fae5;
+  --on-correct-soft: #065f46;
+  --incorrect: #ea580c;
+  --incorrect-soft: #ffedd5;
+  --on-incorrect-soft: #9a3412;
+  --surface: #f4f4f5;
+  --track: #e4e4e7;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-correct: var(--correct);
+  --color-correct-soft: var(--correct-soft);
+  --color-on-correct-soft: var(--on-correct-soft);
+  --color-incorrect: var(--incorrect);
+  --color-incorrect-soft: var(--incorrect-soft);
+  --color-on-incorrect-soft: var(--on-incorrect-soft);
+  --color-surface: var(--surface);
+  --color-track: var(--track);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -19,6 +36,14 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --correct: #34d399;
+    --correct-soft: #064e3b;
+    --on-correct-soft: #a7f3d0;
+    --incorrect: #fb923c;
+    --incorrect-soft: #7c2d12;
+    --on-incorrect-soft: #fed7aa;
+    --surface: #18181b;
+    --track: #27272a;
   }
 }
 
