@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, summarizeSession } from "./result.ts";
+import { formatDuration, summarizeSession, toResultBucket } from "./result.ts";
 import type { DeliveredQuestion, SessionAnswer } from "../types.ts";
 import type { PreparedQuestion } from "./shuffle.ts";
 
@@ -68,5 +68,27 @@ describe("formatDuration", () => {
     expect(formatDuration(59_500)).toBe("1分");
     expect(formatDuration(60_000)).toBe("1分");
     expect(formatDuration(83_000)).toBe("1分23秒");
+  });
+});
+
+describe("toResultBucket", () => {
+  it("全問正解: 回答した問題がすべて正解", () => {
+    const result = summarizeSession(set, [answer("q1", true), answer("q2", true), answer("q3", true)]);
+    expect(toResultBucket(result)).toEqual({ total: 3, answered: 3, correct: 3, incorrect: 0 });
+  });
+
+  it("一部不正解: 正解と不正解の数が分かれる", () => {
+    const result = summarizeSession(set, [answer("q1", true), answer("q2", false), answer("q3", false)]);
+    expect(toResultBucket(result)).toEqual({ total: 3, answered: 3, correct: 1, incorrect: 2 });
+  });
+
+  it("全問不正解: 正解は 0", () => {
+    const result = summarizeSession(set, [answer("q1", false), answer("q2", false), answer("q3", false)]);
+    expect(toResultBucket(result)).toEqual({ total: 3, answered: 3, correct: 0, incorrect: 3 });
+  });
+
+  it("回答のない問題は answered に入らない（リングでは未回答）", () => {
+    const result = summarizeSession(set, [answer("q1", true)]);
+    expect(toResultBucket(result)).toEqual({ total: 3, answered: 1, correct: 1, incorrect: 0 });
   });
 });
