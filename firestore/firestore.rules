@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// 問題制作管理（M-16）の権限。spec §3「ロールと権限」「ロールの置き場所」の A1（閲覧だけ）。
+// 書かれていない操作はすべて拒否する。書き込み（作成・更新・公開・削除）は、後の項目で足す。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ロールは users/<ユーザー ID> の role（creator か admin）に持つ。文書がない、
+    // または role が想定外の値のユーザーは、制作者でも管理者でもなく、何もできない。
+    // exists() を先に見るのは、文書がないときの get() がエラーになるのを避けるため。
+    function roleDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(roleDocPath())
+        && get(roleDocPath()).data.role == 'admin';
+    }
+
+    function isCreator() {
+      return request.auth != null
+        && exists(roleDocPath())
+        && get(roleDocPath()).data.role == 'creator';
+    }
+
+    // ロール文書: 本人が自分の文書だけ読める（画面が自分のロールを知るため）。
+    // 一覧と書き込みは誰もできない。付与・変更・停止は Firebase のコンソールで行う（U-24）。
+    match /users/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // 問題: 管理者は全件、制作者は自分が作ったものだけ読める。
+    // 制作者の一覧は、クエリに `createdBy == 自分のユーザー ID` を付けないと拒否される。
+    match /questions/{questionId} {
+      allow read: if isAdmin()
+        || (isCreator() && resource.data.createdBy == request.auth.uid);
+    }
+  }
+}
